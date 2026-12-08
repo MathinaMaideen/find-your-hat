@@ -1,0 +1,16 @@
+{
+  "name": "find-your-hat",
+  "version": "1.0.0",
+  "description": "javascript console based game called find your hat",
+  "license": "ISC",
+  "author": "Mathina Maideen",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "prompt-sync": "^4.2.0"
+  }
+}
