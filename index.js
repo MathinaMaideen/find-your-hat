@@ -192,44 +192,49 @@ class Field {
   }
 
   // !! TODO: updateGame Assessment Challenge
+  // AMENDED (10): the WHOLE method now uses ONE switch-case statement (no if-else), Martin's Request.
+  // switch (true) works by running the FIRST case whose condition is true, so the order of the cases matters.
   updateGame(key) {
-    switch (key.toUpperCase()) {
-      case QUIT:
+    // true when the player's new position is outside the field (above, below, left of or right of it)
+    const outOfField =
+      this.row < 0 ||
+      this.row >= this.field.length ||
+      this.col < 0 ||
+      this.col >= this.field[0].length;
+
+    switch (true) {
+      case key.toUpperCase() === QUIT:
         console.log(FEEDBACK_QUIT_MSG);
         process.exit();
         break;
 
-      default:
+      // AMENDED (3/5): must come BEFORE the hole and hat cases. If the player is outside the field,
+      // this.field[row][col] does not exist and reading it would crash, so this case stops it first
+      case outOfField:
+        console.log(FEEDBACK_OUT_MSG); // player stepped outside the field
+        this.gamePlay = false; // AMENDED (4): stops the while loop in start()
         break;
-    }
 
-    // AMENDED (3): after every move, check what happened at the player's NEW position.
-    // The checks run in this order: out of the field first (otherwise this.field[row][col] would
-    // be undefined and crash), then hole, then hat, then ordinary grass.
-    if (
-      this.row < 0 ||
-      this.row >= this.field.length ||
-      this.col < 0 ||
-      this.col >= this.field[0].length
-    ) {
-      // AMENDED (3/5): player stepped outside the field, so show the OUT message and end the game
-      console.log(FEEDBACK_OUT_MSG);
-      this.gamePlay = false; // AMENDED (4): stops the while loop in start()
-    } else if (this.field[this.row][this.col] === HOLE) {
-      // AMENDED (3/5): player landed on a hole, so mark the spot, show the board and the LOSE message
-      this.field[this.row][this.col] = PLAYER;
-      this.printField();
-      console.log(FEEDBACK_LOSE_MSG);
-      this.gamePlay = false; // AMENDED (4): stops the while loop in start()
-    } else if (this.field[this.row][this.col] === HAT) {
-      // AMENDED (3/5): player found the hat, so mark the spot, show the board and the WIN message
-      this.field[this.row][this.col] = PLAYER;
-      this.printField();
-      console.log(FEEDBACK_WIN_MSG);
-      this.gamePlay = false; // AMENDED (4): stops the while loop in start()
-    } else {
-      // AMENDED (2): safe grass (or a square already visited), so leave a * on it to show the path
-      this.field[this.row][this.col] = PLAYER;
+      case this.field[this.row][this.col] === HOLE:
+        // AMENDED (3/5): player landed on a hole, so mark the spot, show the board and the LOSE message
+        this.field[this.row][this.col] = PLAYER;
+        this.printField();
+        console.log(FEEDBACK_LOSE_MSG);
+        this.gamePlay = false; // AMENDED (4): stops the while loop in start()
+        break;
+
+      case this.field[this.row][this.col] === HAT:
+        // AMENDED (3/5): player found the hat, so mark the spot, show the board and the WIN message
+        this.field[this.row][this.col] = PLAYER;
+        this.printField();
+        console.log(FEEDBACK_WIN_MSG);
+        this.gamePlay = false; // AMENDED (4): stops the while loop in start()
+        break;
+
+      default:
+        // AMENDED (2): safe grass (or a square already visited), so leave a * on it to show the path
+        this.field[this.row][this.col] = PLAYER;
+        break;
     }
   }
 
